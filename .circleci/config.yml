@@ -114,3 +114,13 @@ workflows:
               only: /.*/
             tags:
               only: /^bookworm-[0-9]+/
+      - build:
+          name: build_trixie
+          firmware_type: trixie
+          context:
+            - docker-hub-creds
+          filters:
+            branches:
+              only: /.*/
+            tags:
+              only: /^trixie-[0-9]+/
