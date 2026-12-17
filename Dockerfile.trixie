@@ -1,0 +1,83 @@
+# syntax=docker/dockerfile:1
+FROM debian:trixie-slim AS base
+
+ENV LC_ALL=C.UTF-8
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ENV DEBIAN_FRONTEND=noninteractive
+ENV LD_LIBRARY_PATH=/opt/vc/lib
+
+
+RUN <<EOC cat > /etc/apt/apt.conf.d/01_buildconfig
+APT::Get::Assume-Yes "true";
+APT::Install-Recommends "0";
+APT::Install-Suggests "0";
+quiet "true";
+EOC
+
+
+RUN <<EOC cat > /etc/apt/apt.conf.d/02_nocache
+Dir::Cache {
+  srcpkgcache "";
+  pkgcache "";
+};
+EOC
+
+RUN rm -f /etc/apt/apt.conf.d/01autoremove \
+   && apt update \
+   && apt full-upgrade -y \
+   && apt install --no-install-recommends -y wget gpg ca-certificates \
+   && apt clean \
+   && apt autoclean \
+   && apt autoremove -y \
+   && rm -rf /var/cache/apt/archives/* /var/lib/apt/lists/*
+
+COPY block-emudhra-ca.sh /usr/local/sbin/block-emudhra-ca
+RUN sh /usr/local/sbin/block-emudhra-ca
+
+RUN sed -i -e 's|^\(URIs:\s*\)http://|\1https://|' /etc/apt/sources.list.d/debian.sources
+
+RUN <<EOC cat > /etc/apt/sources.list.d/raspi.sources
+Types: deb
+# Types: deb deb-src
+URIs: https://archive.raspberrypi.com/debian/
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/raspberrypi-archive-keyring.pgp
+EOC
+
+# raspberrypi.gpg.key の自己署名は SHA1 で、trixie の apt (sqv) は 2026-02-01 以降これを拒否する。
+# SHA512 で署名し直した鍵が入っている keyring パッケージを使う。
+ARG RASPBERRYPI_KEYRING_DEB=raspberrypi-archive-keyring_2025.1+rpt1_all.deb
+ARG RASPBERRYPI_KEYRING_SHA256=2e727149d7acb8cc7f604e66d0049161039c8aa1eaf1175e54f9e69d963d60e4
+RUN wget -q "https://archive.raspberrypi.com/debian/pool/main/r/raspberrypi-archive-keyring/${RASPBERRYPI_KEYRING_DEB}" \
+ && echo "${RASPBERRYPI_KEYRING_SHA256}  ${RASPBERRYPI_KEYRING_DEB}" | sha256sum -c - \
+ && dpkg -i "${RASPBERRYPI_KEYRING_DEB}" \
+ && rm "${RASPBERRYPI_KEYRING_DEB}"
+
+RUN groupadd -f -g 20 dialout \
+  && usermod -aG dialout root \
+  && groupadd -f -g 29 audio \
+  && usermod -aG audio root \
+  && groupadd -f -g 44 video \
+  && usermod -aG video root \
+  && groupadd -f -g 102 input \
+  && usermod -aG input root \
+  && groupadd -f -g 105 render \
+  && usermod -aG render root \
+  && groupadd -f -g 993 gpio \
+  && usermod -aG gpio root \
+  && groupadd -f -g 994 i2c \
+  && usermod -aG i2c root \
+  && groupadd -f -g 995 spi \
+  && usermod -aG spi root \
+  && usermod -aG sudo root
+
+RUN apt update && apt install --no-install-recommends -y libdrm2 libatomic1 \
+ && apt clean \
+ && apt autoclean \
+ && apt autoremove -y \
+ && rm -rf /var/cache/apt/archives/* /var/lib/apt/lists/*
+
+WORKDIR /root
+STOPSIGNAL SIGTERM
+CMD ["/bin/bash"]
