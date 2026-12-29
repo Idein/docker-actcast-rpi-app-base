@@ -114,7 +114,7 @@ workflows:
               only: /.*/
             tags:
               only: /^bookworm-[0-9]+/
-      - build:
+      - build_with_gui:
           name: build_trixie
           firmware_type: trixie
           context:
