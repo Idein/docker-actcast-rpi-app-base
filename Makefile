@@ -27,7 +27,15 @@ actcast-rpi-app-base-bookworm: Dockerfile.bookworm block-emudhra-ca.sh
 	docker buildx build --platform=linux/arm64 --target base -f $< -t idein/$@ --load .
 	touch $@
 
-actcast-rpi-app-base-gui-bookworm: Dockerfile.bookworm block-emudhra-ca.sh
+actcast-rpi-app-base-trixie: Dockerfile.trixie block-emudhra-ca.sh
+	docker buildx build --platform=linux/arm64 --target base -f $< -t idein/$@ --load .
+	touch $@
+
+actcast-rpi-app-base-gui-bookworm: Dockerfile.bookworm block-emudhra-ca.sh $(wildcard gui-bookworm/*)
+	docker buildx build --platform=linux/arm64 --target gui -f $< -t idein/$@ --load .
+	touch $@
+
+actcast-rpi-app-base-gui-trixie: Dockerfile.trixie block-emudhra-ca.sh $(wildcard gui-bookworm/*)
 	docker buildx build --platform=linux/arm64 --target gui -f $< -t idein/$@ --load .
 	touch $@
 
