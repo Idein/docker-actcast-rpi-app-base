@@ -17,6 +17,7 @@ $ make
 
 すると，`idein/actcast-rpi-app-base-bullseye` イメージが作成される．
 bookworm と trixie は `make FIRMWARE_TYPE=bookworm`，`make FIRMWARE_TYPE=trixie` で作成する．
+GUI 用のイメージは `make FIRMWARE_TYPE=gui-bookworm`，`make FIRMWARE_TYPE=gui-trixie` で作成する．
 
 ```console
 $ docker images
