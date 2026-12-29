@@ -60,15 +60,15 @@ RUN groupadd -f -g 20 dialout \
   && usermod -aG audio root \
   && groupadd -f -g 44 video \
   && usermod -aG video root \
-  && groupadd -f -g 102 input \
+  && groupadd -f -g 996 input \
   && usermod -aG input root \
-  && groupadd -f -g 105 render \
+  && groupadd -f -g 992 render \
   && usermod -aG render root \
-  && groupadd -f -g 993 gpio \
+  && groupadd -f -g 986 gpio \
   && usermod -aG gpio root \
-  && groupadd -f -g 994 i2c \
+  && groupadd -f -g 988 i2c \
   && usermod -aG i2c root \
-  && groupadd -f -g 995 spi \
+  && groupadd -f -g 989 spi \
   && usermod -aG spi root \
   && usermod -aG sudo root
 
